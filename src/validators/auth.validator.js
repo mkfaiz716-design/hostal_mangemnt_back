@@ -24,6 +24,9 @@ const register = [
     .optional({ values: 'falsy' })
     .trim()
     .matches(/^[\d\s\-+()]{7,20}$/).withMessage('Valid phone number is required'),
+  body('role')
+    .optional({ values: 'falsy' })
+    .isIn(['student', 'admin']).withMessage('Role must be student or admin'),
 ];
 
 const forgotPassword = [

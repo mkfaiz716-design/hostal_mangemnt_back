@@ -35,7 +35,8 @@ const createTokens = async (user, res) => {
 // ── Register (student self-registration) ────────────────────────
 exports.register = async (req, res, next) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, role } = req.body;
+    const selectedRole = role === 'admin' ? 'admin' : 'student';
 
     const existing = await User.findOne({ where: { email } });
     if (existing) throw ApiError.conflict('Email already registered');
@@ -44,21 +45,22 @@ exports.register = async (req, res, next) => {
       name,
       email,
       password,
-      role: 'student',
+      role: selectedRole,
       phone,
     });
 
-    const student = await Student.create({
-      userId: user.id,
-      admissionDate: new Date().toISOString().split('T')[0],
-    });
+    if (selectedRole === 'student') {
+      await Student.create({
+        userId: user.id,
+        admissionDate: new Date().toISOString().split('T')[0],
+      });
+    }
 
     const accessToken = await createTokens(user, res);
     await user.update({ lastLogin: new Date() });
 
     ApiResponse.created(res, {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
-      student: { id: student.id },
       accessToken,
     }, 'Registration successful');
   } catch (error) {
