@@ -14,6 +14,7 @@ const Complaint = require('./complaint.model');
 const Notice = require('./notice.model');
 const RefreshToken = require('./refreshToken.model');
 const MessSchedule = require('./messSchedule.model');
+const Notification = require('./notification.model');
 
 // ── Associations ────────────────────────────────────────────────
 
@@ -56,6 +57,10 @@ Notice.belongsTo(User, { foreignKey: 'postedBy', as: 'poster' });
 User.hasMany(RefreshToken, { foreignKey: 'userId', as: 'refreshTokens' });
 RefreshToken.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
+// User ↔ Notification
+User.hasMany(Notification, { foreignKey: 'userId', as: 'notifications' });
+Notification.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
 module.exports = {
   User,
   Student,
@@ -68,4 +73,5 @@ module.exports = {
   Notice,
   RefreshToken,
   MessSchedule,
+  Notification,
 };

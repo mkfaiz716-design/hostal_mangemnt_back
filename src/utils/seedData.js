@@ -3,7 +3,7 @@
  * Run:  node src/utils/seedData.js
  */
 const sequelize = require('../config/db');
-const { User, Student, Staff, Room, Fee, Invoice, Complaint, Notice, MessSchedule } = require('../models');
+const { User, Student, Staff, Room, Fee, Invoice, Complaint, Notice, MessSchedule, Notification } = require('../models');
 const bcrypt = require('bcryptjs');
 
 const seed = async () => {
@@ -76,50 +76,50 @@ const seed = async () => {
     const rooms = await Room.bulkCreate(roomData);
     console.log(`${rooms.length} rooms created (35 total)`);
 
-    // ── Mess Schedule (from Blue Himalayan Boys Hostel menu) ─────
+    // ── Mess Schedule (Blue Himalayan Boys Hostel menu) ─────────
     await MessSchedule.bulkCreate([
       {
         day: 'Saturday',
-        breakfast: 'Aloo Bhujia, Chai, Paratha',
-        lunch: 'Dal Chana, Roti',
-        dinner: 'Chicken Qorma',
+        breakfast: 'آلو بھجیا، چائے، پراٹھا (Aloo Bhujia, Chai, Paratha)',
+        lunch: 'دال چنا، روٹی (Dal Chana, Roti)',
+        dinner: 'چکن قورمہ (Chicken Qorma)',
       },
       {
         day: 'Sunday',
-        breakfast: 'Brunch at 11:00 AM',
-        lunch: 'Aloo Gosht',
-        dinner: 'Dal Lobia',
-        note: 'Sunday ka khana 11 baje milega',
+        breakfast: 'نوٹ — اتوار کا کھانا 11 بجے ملے گا (Brunch at 11:00 AM)',
+        lunch: 'آلو گوشت (Aloo Gosht)',
+        dinner: 'دال لوبیا (Dal Lobia)',
+        note: 'اتوار کا کھانا 11 بجے ملے گا (Sunday meal served at 11:00 AM)',
       },
       {
         day: 'Monday',
-        breakfast: 'Anda Fry, Chai, Paratha',
-        lunch: 'Aloo Anda',
-        dinner: 'Mix Sabzi',
+        breakfast: 'انڈہ فرائی، چائے، پرائٹہ (Anda Fry, Chai, Paratha)',
+        lunch: 'آلو انڈہ (Aloo Anda)',
+        dinner: 'مکس سبزی (Mix Sabzi)',
       },
       {
         day: 'Tuesday',
-        breakfast: 'Halwa, Paratha, Chai',
-        lunch: 'Dal Mash, Roti',
-        dinner: 'Chicken Biryani',
+        breakfast: 'حلوہ، پراٹھا، چائے (Halwa, Paratha, Chai)',
+        lunch: 'دال ماش، روٹی (Dal Mash, Roti)',
+        dinner: 'چکن بریانی (Chicken Biryani)',
       },
       {
         day: 'Wednesday',
-        breakfast: 'Chanay, Paratha, Chai',
-        lunch: 'Mix Sabzi, Roti',
-        dinner: 'Chicken Qorma',
+        breakfast: 'چنے، پراٹھا، چائے (Chanay, Paratha, Chai)',
+        lunch: 'مکس سبزی، روٹی (Mix Sabzi, Roti)',
+        dinner: 'چکن قورمہ (Chicken Qorma)',
       },
       {
         day: 'Thursday',
-        breakfast: 'Fruit Jam, Paratha, Chai',
-        lunch: 'Anda Curry, Roti',
-        dinner: 'Dal Chawal',
+        breakfast: 'فروٹ جام، پراٹھا، چائے (Fruit Jam, Paratha, Chai)',
+        lunch: 'انڈہ کاری، روٹی (Anda Curry, Roti)',
+        dinner: 'دال چاول (Dal Chawal)',
       },
       {
         day: 'Friday',
-        breakfast: 'Chanay, Paratha, Chai',
-        lunch: 'Chanay Chawal',
-        dinner: 'Aloo Gosht',
+        breakfast: 'چنے، پراٹھا، چائے (Chanay, Paratha, Chai)',
+        lunch: 'چنے چاول (Chanay Chawal)',
+        dinner: 'آلو گوشت (Aloo Gosht)',
       },
     ]);
     console.log('Mess schedule seeded (7 days)');
@@ -215,6 +215,24 @@ const seed = async () => {
       { title: 'Floor 2 Cleaning', message: 'Deep cleaning scheduled for Floor 2 on Saturday morning.', priority: 'low', targetAudience: 'floor', targetFloor: 2, postedBy: admin.id },
     ]);
     console.log('3 notices seeded');
+
+    // ── Notifications ──────────────────────────────────────────
+    const studentUsers = await User.findAll({ where: { role: 'student' } });
+    const notificationSeed = [
+      { userId: admin.id, type: 'fee', title: 'Fee payment received', message: 'Ahmad Khan paid March fee (Rs. 15,000) via bank transfer.' },
+      { userId: admin.id, type: 'complaint', title: 'New complaint submitted', message: 'Sara Ahmed submitted a plumbing complaint: Issue #1.' },
+      { userId: admin.id, type: 'notice', title: 'Notice posted', message: 'Hostel Maintenance notice published successfully.' },
+    ];
+    for (const s of studentUsers) {
+      notificationSeed.push({
+        userId: s.id, type: 'fee', title: 'Fee Reminder', message: `Your ${['January','February'][s.id % 2]} fee is due. Please pay by the 10th.`, isRead: false,
+      });
+      notificationSeed.push({
+        userId: s.id, type: 'notice', title: 'New Notice', message: 'Water supply will be disrupted on Friday for maintenance.', isRead: false,
+      });
+    }
+    await Notification.bulkCreate(notificationSeed);
+    console.log(`${notificationSeed.length} notifications seeded`);
 
     console.log('\n✅ Blue Himalayan Boys Hostel — Seed complete!');
     process.exit(0);

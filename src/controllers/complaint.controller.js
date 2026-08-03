@@ -2,6 +2,7 @@ const { Complaint, Student } = require('../models');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const { paginate, formatPagination } = require('../utils/paginate');
+const { notifyRoles, notify } = require('../services/notification.service');
 
 exports.list = async (req, res, next) => {
   try {
@@ -50,6 +51,13 @@ exports.create = async (req, res, next) => {
     const created = await Complaint.findByPk(complaint.id, {
       include: [{ association: 'student', include: [{ association: 'user', attributes: ['id', 'name'] }] }],
     });
+    const studentName = created.student?.user?.name || 'A student';
+    await notifyRoles(['admin', 'staff'], {
+      type: 'complaint',
+      title: 'New complaint submitted',
+      message: `${studentName} submitted a ${category} complaint: ${title}`,
+      link: `/complaints/${complaint.id}`,
+    });
     ApiResponse.created(res, { complaint: created }, 'Complaint submitted successfully');
   } catch (error) { next(error); }
 };
@@ -69,6 +77,14 @@ exports.updateStatus = async (req, res, next) => {
         { association: 'room', attributes: ['id', 'roomNumber'] },
       ],
     });
+    if (updated.studentId && updated.student?.user) {
+      await notify(updated.student.user.id, {
+        type: 'complaint',
+        title: 'Complaint status updated',
+        message: `Your complaint "${updated.title}" is now ${status}${adminResponse ? ` (${adminResponse})` : ''}`,
+        link: `/complaints/${updated.id}`,
+      });
+    }
     ApiResponse.success(res, { complaint: updated }, 'Complaint updated successfully');
   } catch (error) { next(error); }
 };

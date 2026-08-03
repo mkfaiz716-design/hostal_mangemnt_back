@@ -19,6 +19,7 @@ router.use('/staff', require('./staff.routes'));
 router.use('/dashboard', require('./dashboard.routes'));
 router.use('/settings', require('./settings.routes'));
 router.use('/mess-schedule', require('./mess.routes'));
+router.use('/notifications', require('./notification.routes'));
 
 // ── Student-scoped routes (resolved from req.user, no :id) ──────
 
