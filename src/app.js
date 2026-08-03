@@ -10,6 +10,9 @@ const { errorHandler, notFound } = require('./middlewares/error.middleware');
 
 const app = express();
 
+// Trust Railway's reverse proxy (required for express-rate-limit behind proxy)
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 const allowedOrigins = [
