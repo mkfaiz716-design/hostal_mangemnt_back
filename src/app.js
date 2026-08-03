@@ -19,6 +19,8 @@ const allowedOrigins = [
   env.clientUrl,
   'http://localhost:5173',
   'http://localhost:3000',
+  'http://localhost:5000',
+  'https://my-react-app-omega-nine-26.vercel.app',
 ];
 
 app.use(cors({
